@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex gap-3 mb-3">
+  {% for label, total in summary %}
+    <div class="border rounded p-3">{{ label }}: <b>{{ total }}</b></div>
+  {% endfor %}
+</div>
+
+<form method="get" class="d-flex gap-2 mb-3">
+  <input class="form-control" name="q" value="{{ q }}" placeholder="Search company">
+  <select class="form-select" name="status">
+    <option value="">All</option>
+    {% for key, label in choices %}
+      <option value="{{ key }}" {% if key == status %}selected{% endif %}>{{ label }}</option>
+    {% endfor %}
+  </select>
+  <button class="btn btn-secondary">Filter</button>
+</form>
+
+<a class="btn btn-primary mb-3" href="{% url 'job_create' %}">Add job</a>
+
+<table class="table">
+  <tr><th>Company</th><th>Role</th><th>Status</th><th>Applied on</th><th></th></tr>
+  {% for job in jobs %}
+    <tr>
+      <td>{{ job.company }}</td>
+      <td>{{ job.role }}</td>
+      <td>{{ job.get_status_display }}</td>
+      <td>{{ job.applied_on }}</td>
+      <td>
+        <a href="{% url 'job_update' job.pk %}">Edit</a> |
+        <a href="{% url 'job_delete' job.pk %}">Delete</a>
+      </td>
+    </tr>
+  {% empty %}
+    <tr><td colspan="5">No jobs found.</td></tr>
+  {% endfor %}
+</table>
+{% endblock %}
